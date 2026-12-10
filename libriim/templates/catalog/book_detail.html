@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'catalog:book_list' %}">Books</a></li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'catalog:book_list' %}?kategoria={{ book.category.slug }}">
+        {{ book.category }}</a></li>
+    <li class="breadcrumb-item active">{{ book.title }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-md-4">{% include "partials/cover.html" with size="large" %}</div>
+  <div class="col-md-8">
+    <h1 class="h2 fw-bold">{{ book.title }}</h1>
+    <div class="text-secondary">nga {{ book.author }}</div>
+    <div class="small text-secondary">
+      Kategoria: {{ book.category }}
+      {% if book.isbn %}<span class="ms-3">ISBN: {{ book.isbn }}</span>{% endif %}
+    </div>
+    <div class="h3 fw-bold my-3">{{ book.price|lek }}</div>
+
+    {% if book.stock %}
+      <span class="stock border-success text-success">
+        Në stok: {{ book.stock }} kopje</span>
+      <form method="post" action="{% url 'cart:add' book.pk %}" class="mt-3" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="source" value="detail">
+        <input type="hidden" name="next" value="{{ book.get_absolute_url }}">
+        <label class="form-label small" for="qty">Sasia</label>
+        <div class="d-flex flex-wrap gap-3 align-items-start">
+          <div class="input-group qty" data-max="{{ book.stock }}">
+            <button class="btn btn-outline-dark" type="button" data-step="-1">-</button>
+            <input class="form-control text-center {% if error %}is-invalid{% endif %}"
+                   type="number" name="quantity" id="qty" min="1" value="{{ quantity }}">
+            <button class="btn btn-outline-dark" type="button" data-step="1">+</button>
+          </div>
+          <button class="btn btn-dark px-5">Shto në shportë</button>
+        </div>
+        {% if error %}<div class="text-danger small mt-1">{{ error }}</div>{% endif %}
+      </form>
+    {% else %}
+      <span class="stock border-danger text-danger">Nuk ka në stok</span>
+      <div class="mt-3">
+        <button class="btn btn-secondary px-5" disabled>Shto në shportë</button>
+      </div>
+    {% endif %}
+
+    <h2 class="h5 fw-bold mt-4">Përshkrimi</h2>
+    {{ book.description|linebreaks }}
+  </div>
+</div>
+
+{% if similar %}
+  <h2 class="h5 fw-bold mt-4">Libra të ngjashëm</h2>
+  <div class="row row-cols-2 row-cols-md-5 g-3">
+    {% for other in similar %}
+      <div class="col">
+        <a class="link-dark small text-decoration-none" href="{{ other.get_absolute_url }}">
+          {% include "partials/cover.html" with book=other size="small" %}
+          <span>{{ other.title }}</span>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

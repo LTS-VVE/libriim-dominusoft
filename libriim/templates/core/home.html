@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="bg-body-secondary border rounded p-4 p-md-5 mb-4">
+  <h1 class="fw-bold">Libra për çdo lexues</h1>
+  <p>Porosit sot, paguaj kur të vijë libri.</p>
+  <form action="{% url 'catalog:book_list' %}" class="col-lg-7">
+    {% include "partials/search.html" %}
+  </form>
+</section>
+
+<h2 class="h5 fw-bold">Kategoritë</h2>
+<div class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+  {% for category in categories %}
+    <div class="col">
+      <a class="btn btn-outline-secondary text-dark w-100"
+         href="{% url 'catalog:book_list' %}?kategoria={{ category.slug }}">
+        {{ category.name }}</a>
+    </div>
+  {% endfor %}
+</div>
+
+{% if new_books %}
+  <div class="d-flex justify-content-between align-items-baseline">
+    <h2 class="h5 fw-bold">Të rejat</h2>
+    <a class="small link-secondary" href="{% url 'catalog:book_list' %}">
+      Shiko të gjitha</a>
+  </div>
+  <div class="row row-cols-2 row-cols-md-4 g-4 mb-4">
+    {% for book in new_books %}
+      <div class="col">{% include "partials/book_card.html" %}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<section class="row dashed g-3 mx-0 p-3">
+  <div class="col-md-4"><b>1. Zgjidh librin</b>
+    <div class="text-secondary">Kërko ose shfleto</div></div>
+  <div class="col-md-4"><b>2. Shto në shportë</b>
+    <div class="text-secondary">Ndrysho sasinë kur të duash</div></div>
+  <div class="col-md-4"><b>3. Paguaj në dorëzim</b>
+    <div class="text-secondary">Cash kur merr librat</div></div>
+</section>
+{% endblock %}

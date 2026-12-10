@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}404{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <p class="display-1 fw-bold">404</p>
+  <h1 class="h5 fw-bold">Kjo faqe nuk ekziston.</h1>
+  <p class="text-secondary">Mund të jetë fshirë ose adresa të jetë e gabuar.</p>
+  <a class="btn btn-dark px-5" href="{% url 'catalog:book_list' %}">Kthehu te librat</a>
+</div>
+{% endblock %}

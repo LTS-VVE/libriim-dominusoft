@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Books{% endblock %}
+
+{% block content %}
+<h1 class="h2 fw-bold">Books</h1>
+
+{# Search, sort and filters all belong to this one form (form="book-filter") #}
+<form id="book-filter" method="get" class="row g-2 mb-3">
+  <div class="col-lg-7">{% include "partials/search.html" %}</div>
+  {% if page.paginator.count %}
+    <div class="col col-lg-3 ms-auto">
+      <select class="form-select" name="rendit" data-autosubmit aria-label="Rendit">
+        {% for value, label in sort_choices %}
+          <option value="{{ value }}" {% if value == sort %}selected{% endif %}>
+            {{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto d-lg-none">
+      <button class="btn btn-outline-dark" type="button" data-bs-toggle="offcanvas"
+              data-bs-target="#filters">Filtro</button>
+    </div>
+  {% endif %}
+</form>
+
+{% if not page.paginator.count %}
+  <div class="empty dashed">
+    <div class="empty-icon">&#128269;</div>
+    {% if q %}
+      <h2 class="h5 fw-bold">Nuk u gjet asnjë libër për “{{ q }}”</h2>
+    {% else %}
+      <h2 class="h5 fw-bold">Nuk u gjet asnjë libër</h2>
+    {% endif %}
+    <p class="text-secondary">Provoni një fjalë tjetër ose pastroni filtrat.</p>
+    <a class="btn btn-dark m-1" href="{% querystring q=None page=None %}">
+      Pastro kërkimin</a>
+    <a class="btn btn-outline-dark m-1" href="{% url 'catalog:book_list' %}">
+      Shiko të gjitha</a>
+  </div>
+{% else %}
+<div class="row g-4">
+  <aside class="col-lg-3">
+    <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filters">
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5">Filtro</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                data-bs-target="#filters" aria-label="Mbyll"></button>
+      </div>
+      <div class="offcanvas-body d-block border-lg rounded p-3">
+        <h3 class="h6 fw-bold">Kategoria</h3>
+        {% for category in categories %}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="kategoria"
+                   value="{{ category.slug }}" id="c{{ category.pk }}"
+                   form="book-filter"
+                   {% if category.slug in selected %}checked{% endif %}>
+            <label class="form-check-label" for="c{{ category.pk }}">
+              {{ category.name }}</label>
+          </div>
+        {% endfor %}
+        <h3 class="h6 fw-bold mt-3">Çmimi (lekë)</h3>
+        <div class="d-flex gap-2">
+          <input class="form-control" type="number" min="0" name="min" placeholder="nga"
+                 value="{{ request.GET.min }}" form="book-filter" aria-label="Nga">
+          <input class="form-control" type="number" min="0" name="max" placeholder="deri"
+                 value="{{ request.GET.max }}" form="book-filter" aria-label="Deri">
+        </div>
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" name="stok" value="1" id="stok"
+                 form="book-filter" {% if request.GET.stok %}checked{% endif %}>
+          <label class="form-check-label" for="stok">Vetëm në stok</label>
+        </div>
+        <button class="btn btn-outline-dark w-100 mt-3" form="book-filter">
+          Apliko</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="col-lg-9">
+    <div class="row row-cols-2 row-cols-md-3 g-4">
+      {% for book in page %}
+        <div class="col">{% include "partials/book_card.html" %}</div>
+      {% endfor %}
+    </div>
+
+    {% if page.has_other_pages %}
+      <nav class="mt-4" aria-label="Faqet">
+        <ul class="pagination">
+          {% if page.has_previous %}
+            <li class="page-item"><a class="page-link"
+              href="{% querystring page=page.previous_page_number %}">Para</a></li>
+          {% endif %}
+          {% for number in page.paginator.page_range %}
+            <li class="page-item {% if number == page.number %}active{% endif %}">
+              <a class="page-link" href="{% querystring page=number %}">{{ number }}</a>
+            </li>
+          {% endfor %}
+          {% if page.has_next %}
+            <li class="page-item"><a class="page-link"
+              href="{% querystring page=page.next_page_number %}">Pas</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

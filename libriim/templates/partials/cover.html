@@ -1,0 +1,5 @@
+{% if book.cover %}
+  <img class="cover {{ size }}" src="{{ book.cover.url }}" alt="{{ book.title }}">
+{% else %}
+  <div class="cover placeholder-cover {{ size }}"><span>{{ book.title }}</span></div>
+{% endif %}

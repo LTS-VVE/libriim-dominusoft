@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Shporta{% endblock %}
+
+{% block content %}
+{% if not lines %}
+  <div class="empty dashed my-5">
+    <div class="empty-icon">&#128722;</div>
+    <h1 class="h4 fw-bold">Shporta juaj është bosh</h1>
+    <p class="text-secondary">Shfletoni librat për të filluar.</p>
+    <a class="btn btn-dark px-5" href="{% url 'catalog:book_list' %}">Shfleto librat</a>
+  </div>
+{% else %}
+<h1 class="h2 fw-bold">Shporta</h1>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="table-responsive">
+      <table class="table align-middle border">
+        <thead class="table-secondary">
+          <tr><th>Libri</th><th>Çmimi</th><th>Sasia</th><th>Totali</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for line in lines %}
+            <tr>
+              <td>
+                <div class="d-flex gap-2 align-items-center">
+                  {% include "partials/cover.html" with book=line.book size="thumb" %}
+                  <div>
+                    <b>{{ line.book.title }}</b>
+                    <div class="small text-secondary">{{ line.book.author }}</div>
+                    {% if not line.available %}
+                      <div class="small text-danger">Nuk është më i disponueshëm</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td>{{ line.book.price|num }}</td>
+              <td>
+                {% if line.available %}
+                  <form method="post" action="{% url 'cart:update' line.book.pk %}">
+                    {% csrf_token %}
+                    <input class="form-control qty-small" type="number" name="quantity"
+                           min="1" max="{{ line.book.stock }}" value="{{ line.quantity }}"
+                           data-autosubmit aria-label="Sasia">
+                    <noscript><button class="btn btn-sm btn-link">Ruaj</button></noscript>
+                  </form>
+                {% else %}
+                  {{ line.quantity }}
+                {% endif %}
+              </td>
+              <td>{% if line.available %}{{ line.total|num }}{% endif %}</td>
+              <td>
+                <form method="post" action="{% url 'cart:remove' line.book.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn-link text-danger fw-bold text-decoration-none"
+                          aria-label="Hiq {{ line.book.title }}">x</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% for notice in notices %}
+      <div class="alert alert-warning">{{ notice }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="border rounded p-3">
+      <h2 class="h5 fw-bold">Përmbledhje</h2>
+      <div class="d-flex justify-content-between my-2">
+        <span>Nëntotali</span><span>{{ subtotal|lek }}</span></div>
+      <div class="d-flex justify-content-between my-2">
+        <span>Transporti</span><span>Falas</span></div>
+      <div class="d-flex justify-content-between my-2 fw-bold">
+        <span>Totali</span><span>{{ subtotal|lek }}</span></div>
+      <p class="small text-secondary">Pagesa në dorëzim (cash)</p>
+      <a class="btn btn-dark w-100" href="{% url 'orders:checkout' %}">
+        Përfundo porosinë</a>
+    </div>
+    <a class="btn btn-outline-dark w-100 mt-3" href="{% url 'catalog:book_list' %}">
+      Vazhdo blerjen</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

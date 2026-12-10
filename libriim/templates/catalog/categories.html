@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<h1 class="h2 fw-bold mb-3">Categories</h1>
+<div class="row row-cols-2 row-cols-lg-4 g-4">
+  {% for category in categories %}
+    <div class="col">
+      {% if category.total %}
+        <a class="card h-100 link-dark text-decoration-none"
+           href="{% url 'catalog:book_list' %}?kategoria={{ category.slug }}">
+          {% if category.image %}
+            <img class="card-img-top category-img" src="{{ category.image.url }}" alt="">
+          {% else %}
+            <div class="placeholder-cover category-img"><span>{{ category.name }}</span></div>
+          {% endif %}
+          <div class="card-body">
+            <h2 class="h5 fw-bold mb-1">{{ category.name }}</h2>
+            <div class="small text-secondary">{{ category.total }} libra</div>
+          </div>
+        </a>
+      {% else %}
+        <div class="dashed h-100 p-3 text-secondary">
+          <h2 class="h5 fw-bold">{{ category.name }}</h2>
+          <p class="small mb-0">Kjo kategori nuk ka libra për momentin.</p>
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

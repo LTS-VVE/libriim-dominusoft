@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h1 class="h2 fw-bold">Rreth {{ SHOP.name }}</h1>
+    <p>{{ SHOP.name }} është një librari online në {{ SHOP.city }}. Zgjidhni librat
+       që doni, porositini dhe paguani vetëm kur t'ju vijnë në dorë.</p>
+    <h2 class="h5 fw-bold mt-4">Historia jonë</h2>
+    <p>Shkruani këtu si nisi libraria, kush qëndron pas saj dhe pse.</p>
+  </div>
+  <div class="col-lg-5">
+    {# To use a real photo: put it in static/img/ and swap this div for an img #}
+    <div class="placeholder-cover photo"><span>foto e librarisë</span></div>
+  </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-3 mt-2">
+  <div class="col"><div class="border rounded p-3 h-100">
+    <h3 class="h6 fw-bold">Libra të zgjedhur</h3>
+    <p class="mb-0">Çdo titull kalon nga dora jonë para se të hyjë në raft.</p>
+  </div></div>
+  <div class="col"><div class="border rounded p-3 h-100">
+    <h3 class="h6 fw-bold">Dorëzim në të gjithë vendin</h3>
+    <p class="mb-0">Transporti është falas.</p>
+  </div></div>
+  <div class="col"><div class="border rounded p-3 h-100">
+    <h3 class="h6 fw-bold">Pagesa në dorëzim</h3>
+    <p class="mb-0">Nuk ju duhet kartë. Paguani cash.</p>
+  </div></div>
+</div>
+
+<div class="d-flex flex-wrap gap-3 mt-4">
+  <a class="btn btn-dark px-5" href="{% url 'catalog:book_list' %}">Shiko librat</a>
+  <a class="btn btn-outline-dark px-5" href="{% url 'contact:contact' %}">
+    Na kontakto</a>
+</div>
+{% endblock %}

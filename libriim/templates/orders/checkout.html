@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Përfundo porosinë{% endblock %}
+
+{% block content %}
+<h1 class="h2 fw-bold">Përfundo porosinë</h1>
+{% for error in stock_errors %}
+  <div class="alert alert-danger">{{ error }}
+    <a class="alert-link" href="{% url 'cart:detail' %}">Hap shportën</a></div>
+{% endfor %}
+
+<form method="post" class="row g-4" novalidate>
+  {% csrf_token %}
+  <div class="col-lg-8">
+    <div class="row g-3">
+      <div class="col-md-6">{% include "partials/field.html" with field=form.first_name %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.last_name %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.email %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.phone %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.city %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.address %}</div>
+      <div class="col-12">{% include "partials/field.html" with field=form.note %}</div>
+      <div class="col-12">
+        <div class="border rounded p-3 form-check ps-5">
+          <input class="form-check-input" type="radio" checked id="cash">
+          <label class="form-check-label fw-bold" for="cash">
+            Pagesa në dorëzim (cash)</label>
+          <div class="small text-secondary">
+            Paguan kur merr librat. Është e vetmja mënyrë pagese.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="border rounded p-3">
+      <h2 class="h5 fw-bold">Porosia juaj</h2>
+      {% for line in lines %}
+        {% if line.available %}
+          <div class="d-flex justify-content-between gap-2 small my-1">
+            <span>{{ line.book.title }} x{{ line.quantity }}</span>
+            <span>{{ line.total|num }}</span>
+          </div>
+        {% endif %}
+      {% endfor %}
+      <hr>
+      <div class="d-flex justify-content-between">
+        <span>Nëntotali</span><span>{{ subtotal|num }}</span></div>
+      <div class="d-flex justify-content-between">
+        <span>Transporti</span><span>Falas</span></div>
+      <div class="d-flex justify-content-between fw-bold mt-2">
+        <span>Totali</span><span>{{ subtotal|lek }}</span></div>
+    </div>
+    <button class="btn btn-dark w-100 mt-3">Konfirmo porosinë</button>
+  </div>
+</form>
+{% endblock %}

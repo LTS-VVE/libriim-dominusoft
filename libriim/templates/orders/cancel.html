@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Anulo porosinë{% endblock %}
+
+{% block content %}
+<h1 class="h2 fw-bold">Anulo porosinë</h1>
+<div class="col-md-6 col-lg-5">
+  {% if done %}
+    <div class="alert alert-success">Porosia u anulua. Librat u kthyen në stok.</div>
+  {% else %}
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="mb-3">{% include "partials/field.html" with field=form.code %}</div>
+      <div class="mb-3">{% include "partials/field.html" with field=form.email %}</div>
+      <div class="mb-3">{% include "partials/field.html" with field=form.reason %}</div>
+      <button class="btn btn-dark px-5">Anulo porosinë</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
