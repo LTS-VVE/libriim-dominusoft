@@ -1,14 +1,14 @@
-from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
 from catalog.models import Book
+from catalog.tests import make_book
 
 
 class PagesTest(TestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("seed", verbosity=0)
+        make_book()
 
     def test_every_page_opens(self):
         book = Book.objects.first()

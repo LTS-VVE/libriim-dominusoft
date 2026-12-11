@@ -24,7 +24,7 @@ class Order(models.Model):
     status = models.CharField(
         "statusi", max_length=10, choices=Status, default=Status.PENDING
     )
-    total = models.PositiveIntegerField("totali", default=0)
+    total = models.DecimalField("totali", max_digits=12, decimal_places=2, default=0)
     cancel_reason = models.TextField("arsyeja e anulimit", blank=True)
     created_at = models.DateTimeField("krijuar më", auto_now_add=True)
 
@@ -42,7 +42,7 @@ class OrderItem(models.Model):
     book = models.ForeignKey(Book, on_delete=models.PROTECT, verbose_name="libri")
     # Copies of title and price, so old orders never change when a book does
     title = models.CharField("titulli", max_length=200)
-    price = models.PositiveIntegerField("çmimi")
+    price = models.DecimalField("çmimi", max_digits=10, decimal_places=2)
     quantity = models.PositiveIntegerField("sasia")
 
     class Meta:

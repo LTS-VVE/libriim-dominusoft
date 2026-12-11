@@ -1,10 +1,10 @@
 from django.contrib import admin
 
-from .models import ContactMessage
+from .models import ContactRequest
 
 
-@admin.register(ContactMessage)
-class ContactMessageAdmin(admin.ModelAdmin):
+@admin.register(ContactRequest)
+class ContactRequestAdmin(admin.ModelAdmin):
     list_display = ["subject", "name", "email", "created_at", "handled"]
     list_editable = ["handled"]
     list_filter = ["handled"]

@@ -1,4 +1,4 @@
-# Copy to /etc/systemd/system/libriim.service
+# Copy to /etc/systemd/system/libriim.service (Linux/Unix systems only)
 [Unit]
 Description=LibriIm (Gunicorn)
 After=network.target

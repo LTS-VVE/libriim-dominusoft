@@ -65,6 +65,25 @@
           <input class="form-control" type="number" min="0" name="max" placeholder="deri"
                  value="{{ request.GET.max }}" form="book-filter" aria-label="Deri">
         </div>
+        <h3 class="h6 fw-bold mt-3">Viti</h3>
+        <div class="d-flex gap-2">
+          <input class="form-control" type="number" name="viti_nga" placeholder="nga"
+                 value="{{ request.GET.viti_nga }}" form="book-filter" aria-label="Viti nga">
+          <input class="form-control" type="number" name="viti_deri" placeholder="deri"
+                 value="{{ request.GET.viti_deri }}" form="book-filter" aria-label="Viti deri">
+        </div>
+        <h3 class="h6 fw-bold mt-3">Gjuha</h3>
+        {% for value, label in languages %}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="gjuha"
+                   value="{{ value }}" id="l{{ value }}" form="book-filter"
+                   {% if value in selected_languages %}checked{% endif %}>
+            <label class="form-check-label" for="l{{ value }}">{{ label }}</label>
+          </div>
+        {% endfor %}
+        <h3 class="h6 fw-bold mt-3"><label for="isbn">ISBN</label></h3>
+        <input class="form-control" type="text" name="isbn" id="isbn" placeholder="978-..."
+               value="{{ request.GET.isbn }}" form="book-filter">
         <div class="form-check mt-3">
           <input class="form-check-input" type="checkbox" name="stok" value="1" id="stok"
                  form="book-filter" {% if request.GET.stok %}checked{% endif %}>

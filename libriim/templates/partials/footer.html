@@ -1,7 +1,8 @@
 <footer class="bg-body-secondary border-top py-3 small text-secondary">
-  <div class="container">
+  <div align=center class="container">
     {{ SHOP.name }} | {{ SHOP.city }} |
     <a class="link-secondary" href="mailto:{{ SHOP.email }}">{{ SHOP.email }}</a> |
     <a class="link-secondary" href="{% url 'contact:contact' %}">Contact</a>
+    <br> ALL RIGHTS RESERVED {{ SHOP.year }} &copy;
   </div>
 </footer>

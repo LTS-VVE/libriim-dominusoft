@@ -27,7 +27,7 @@
                   {% include "partials/cover.html" with book=line.book size="thumb" %}
                   <div>
                     <b>{{ line.book.title }}</b>
-                    <div class="small text-secondary">{{ line.book.author }}</div>
+                    <div class="small text-secondary">{{ line.book.author_names }}</div>
                     {% if not line.available %}
                       <div class="small text-danger">Nuk është më i disponueshëm</div>
                     {% endif %}

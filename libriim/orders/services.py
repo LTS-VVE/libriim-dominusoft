@@ -6,6 +6,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from catalog.models import Book
+from core.templatetags.shop_tags import lek
 
 from .models import Order, OrderItem
 
@@ -72,12 +73,12 @@ def cancel_order(order, reason=""):
 
 
 def send_confirmation(order):
-    items = "\n".join(f"{i.title} x{i.quantity}: {i.total} lekë"
+    items = "\n".join(f"{i.title} x{i.quantity}: {lek(i.total)}"
                       for i in order.items.all())
     send_mail(
         subject=f"LibriIm: porosia {order.code}",
         message=(f"Faleminderit {order.first_name}!\n\n{items}\n\n"
-                 f"Për t'u paguar në dorëzim: {order.total} lekë\n"
+                 f"Për t'u paguar në dorëzim: {lek(order.total)}\n"
                  f"Ruajeni kodin {order.code} nëse doni ta anuloni porosinë."),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[order.email],

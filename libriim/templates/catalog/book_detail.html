@@ -18,11 +18,14 @@
   <div class="col-md-4">{% include "partials/cover.html" with size="large" %}</div>
   <div class="col-md-8">
     <h1 class="h2 fw-bold">{{ book.title }}</h1>
-    <div class="text-secondary">nga {{ book.author }}</div>
-    <div class="small text-secondary">
-      Kategoria: {{ book.category }}
-      {% if book.isbn %}<span class="ms-3">ISBN: {{ book.isbn }}</span>{% endif %}
-    </div>
+    <div class="text-secondary">nga {{ book.author_names }}</div>
+    <dl class="book-facts small mt-3 mb-0">
+      <dt>Kategoria</dt><dd>{{ book.category }}</dd>
+      {% if book.publisher %}<dt>Botuesi</dt><dd>{{ book.publisher }}</dd>{% endif %}
+      {% if book.year %}<dt>Viti</dt><dd>{{ book.year }}</dd>{% endif %}
+      <dt>Gjuha</dt><dd>{{ book.get_language_display }}</dd>
+      {% if book.isbn %}<dt>ISBN</dt><dd>{{ book.isbn }}</dd>{% endif %}
+    </dl>
     <div class="h3 fw-bold my-3">{{ book.price|lek }}</div>
 
     {% if book.stock %}

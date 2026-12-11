@@ -2,7 +2,7 @@ from django import forms
 
 from orders.forms import BAD_EMAIL, BootstrapMixin
 
-from .models import ContactMessage
+from .models import ContactRequest
 
 
 class ContactForm(BootstrapMixin, forms.ModelForm):
@@ -10,7 +10,7 @@ class ContactForm(BootstrapMixin, forms.ModelForm):
     website = forms.CharField(required=False)
 
     class Meta:
-        model = ContactMessage
+        model = ContactRequest
         fields = ["name", "email", "subject", "message"]
         labels = {"name": "Emri", "email": "Email",
                   "subject": "Subjekti", "message": "Mesazhi"}

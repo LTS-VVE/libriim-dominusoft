@@ -1,8 +1,9 @@
 import os
 from pathlib import Path
-
+from datetime import date
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
+current_year = date.today().year
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -13,7 +14,7 @@ def env_list(name, default=""):
 
 
 DEBUG = os.getenv("DEBUG", "0") == "1"
-SECRET_KEY = os.getenv("SECRET_KEY", "")
+SECRET_KEY = os.getenv("SECRET_KEY",)
 if not SECRET_KEY:
     raise ImproperlyConfigured("SECRET_KEY is missing. Copy .env.example to .env")
 
@@ -27,7 +28,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # Our apps
     "core",
     "catalog",
     "cart",
@@ -63,15 +63,21 @@ TEMPLATES = [
         },
     },
 ]
-
+## CLEAR WHEN DONE MIGRATIONS
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-        # Avoids "database is locked" when two orders arrive together
-        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
+    'default': {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv("DB_NAME"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_HOST",),
+        "PORT": os.getenv("DB_PORT"),
+        "CONN_MAX_AGE": 60,
     }
 }
+
+GOOGLE_BOOKS_API_KEY = os.getenv("GOOGLE_BOOKS_API_KEY", "")
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -95,12 +101,12 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Shop details shown in the footer and on the contact page. Edit these.
 SHOP = {
     "name": "LibriIm",
     "city": "Tiranë",
+    "year": current_year,
     "address": "Rruga, Tiranë",
-    "phone": "+355 00 000 0000",
+    "phone": "+355 XX XXX XXX",
     "email": "info@libriim.al",
     "hours": "E hënë deri të shtunë, 9:00 deri 19:00",
 }

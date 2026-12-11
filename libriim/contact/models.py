@@ -1,7 +1,7 @@
 from django.db import models
 
 
-class ContactMessage(models.Model):
+class ContactRequest(models.Model):
     name = models.CharField("emri", max_length=80)
     email = models.EmailField("email")
     subject = models.CharField("subjekti", max_length=150)
@@ -11,8 +11,8 @@ class ContactMessage(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "mesazh"
-        verbose_name_plural = "mesazhet"
+        verbose_name = "kërkesë kontakti"
+        verbose_name_plural = "kërkesat e kontaktit"
 
     def __str__(self):
         return f"{self.subject} ({self.email})"
