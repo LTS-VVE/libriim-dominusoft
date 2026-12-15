@@ -3,7 +3,7 @@
 
 {% block content %}
 <h1 class="h2 fw-bold">Books</h1>
-
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@48,700,0,200&icon_names=indeterminate_question_box"/>
 {# Search, sort and filters all belong to this one form (form="book-filter") #}
 <form id="book-filter" method="get" class="row g-2 mb-3">
   <div class="col-lg-7">{% include "partials/search.html" %}</div>
@@ -25,7 +25,7 @@
 
 {% if not page.paginator.count %}
   <div class="empty dashed">
-    <div class="empty-icon">&#128269;</div>
+    <div class="empty-icon"><span class="material-symbols-outlined" style="font-size: 58px;">indeterminate_question_box</span></div>
     {% if q %}
       <h2 class="h5 fw-bold">Nuk u gjet asnjë libër për “{{ q }}”</h2>
     {% else %}

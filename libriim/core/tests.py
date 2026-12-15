@@ -25,3 +25,9 @@ class PagesTest(TestCase):
     def test_custom_404(self):
         response = self.client.get("/nuk-ekziston/")
         self.assertContains(response, "Kjo faqe nuk ekziston.", status_code=404)
+
+class ExtrasTest(TestCase):
+    def test_faq_on_contact_page(self):
+        response = self.client.get("/kontakt/")
+        self.assertContains(response, "Pyetje të shpeshta")
+        self.assertContains(response, "Si ta anuloj porosinë?")

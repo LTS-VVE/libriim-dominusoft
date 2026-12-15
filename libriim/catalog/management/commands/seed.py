@@ -1,11 +1,13 @@
-"""Fill the catalog with real books from Google Books: python manage.py seed"""
+# For easier more optimal migrations to the database, 
+# please input your ISBN, Category, Price and if Featured via a boolean value.
+# Other details such as descriptions, year and more will be fetched by Google's Books (or your own) API key.
 import time
-
+import os
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
-
 from catalog import google_books
 from catalog.models import Author, Book, Category, Publisher
+
 
 # (ISBN, category, price in lekë, stock, featured)
 BOOKS = [
@@ -34,7 +36,8 @@ BOOKS = [
 
 class Command(BaseCommand):
     help = "Add real books by ISBN, filled in from Google Books"
-
+    def recipt(self):
+        return os.path.abspath(__file__)
     def handle(self, *args, **opts):
         added = 0
         for isbn, cat_name, price, stock, featured in BOOKS:
@@ -80,4 +83,5 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"ok: {book}"))
             time.sleep(0.3)
 
-        self.stdout.write(f"Added {added} books.")
+        self.stdout.write(f"\nAdded {added} books.\nTo achieve more books, check your stock.")   
+        return(f"\nSeed file path at: {self.recipt()}")

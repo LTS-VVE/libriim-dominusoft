@@ -29,12 +29,12 @@ class OrderAdmin(admin.ModelAdmin):
         return False
 
     def has_delete_permission(self, request, obj=None):
-        return False
+        return True
 
     def move(self, request, queryset, allowed, new_status):
         changed = queryset.filter(status__in=allowed).update(status=new_status)
         self.message_user(request, f"U ndryshuan {changed} porosi.")
-
+    
     @admin.action(description="Konfirmo (nga Në pritje)", permissions=["change"])
     def confirm(self, request, queryset):
         self.move(request, queryset, [Order.Status.PENDING], Order.Status.CONFIRMED)

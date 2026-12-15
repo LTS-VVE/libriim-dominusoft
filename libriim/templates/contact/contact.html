@@ -32,4 +32,21 @@
     </div>
   </div>
 </div>
+<section class="mt-5" aria-labelledby="faq-title">
+  <h2 class="h4 fw-bold mb-3" id="faq-title">Pyetje të shpeshta</h2>
+  <div class="accordion" id="faq">
+    {% for question, answer in faq %}
+      <div class="accordion-item">
+        <h3 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#faq-{{ forloop.counter }}" aria-expanded="false"
+                  aria-controls="faq-{{ forloop.counter }}">{{ question }}</button>
+        </h3>
+        <div id="faq-{{ forloop.counter }}" class="accordion-collapse collapse" data-bs-parent="#faq">
+          <div class="accordion-body">{{ answer }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

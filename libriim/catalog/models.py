@@ -3,12 +3,12 @@ from django.db.models.signals import m2m_changed
 from django.dispatch import receiver
 from django.urls import reverse
 from django.utils.text import slugify
-
+from .utils import normalize
+from .validators import validate_image_size, validate_image_type
 from .utils import normalize
 
-
 def unique_slug(instance, text):
-    """roman, roman-2, roman-3 and so on."""
+    """extension with unique slug ID"""
     base = slugify(normalize(text))[:200] or "x"
     slug, n = base, 2
     others = type(instance).objects.exclude(pk=instance.pk)
@@ -16,12 +16,13 @@ def unique_slug(instance, text):
         slug, n = f"{base}-{n}", n + 1
     return slug
 
-
 class Category(models.Model):
     name = models.CharField("emri", max_length=80, unique=True)
     slug = models.SlugField(max_length=220, unique=True, blank=True)
     image = models.ImageField("foto", upload_to="categories/", blank=True)
     order = models.PositiveIntegerField("renditja", default=0)
+    cover = models.ImageField("kopertina", upload_to="covers/", blank=True,
+                          validators=[validate_image_type, validate_image_size])
 
     class Meta:
         ordering = ["order", "name"]
@@ -113,7 +114,8 @@ class Book(models.Model):
     created_at = models.DateTimeField("shtuar më", auto_now_add=True)
     # Filled automatically, used only by the search box
     search_text = models.CharField(max_length=400, editable=False)
-
+    cover = models.ImageField("kopertina", upload_to="covers/", blank=True,
+                              validators=[validate_image_type, validate_image_size])
     objects = BookQuerySet.as_manager()
 
     class Meta:

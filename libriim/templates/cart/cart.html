@@ -4,8 +4,9 @@
 
 {% block content %}
 {% if not lines %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@48,700,0,200&icon_names=package_2" />
   <div class="empty dashed my-5">
-    <div class="empty-icon">&#128722;</div>
+    <span class="material-symbols-outlined" style="font-size: 58px;">package_2</span>
     <h1 class="h4 fw-bold">Shporta juaj është bosh</h1>
     <p class="text-secondary">Shfletoni librat për të filluar.</p>
     <a class="btn btn-dark px-5" href="{% url 'catalog:book_list' %}">Shfleto librat</a>
