@@ -17,7 +17,6 @@ def checkout(request):
     errors = stock_errors(lines)
     form = CheckoutForm(request.POST or None, initial=saved_details(request.user))
 
-    # form.is_valid() runs first so field errors show even with stock errors
     if request.method == "POST" and form.is_valid() and not errors:
         order = form.save(commit=False)
         if request.user.is_authenticated:
@@ -29,7 +28,6 @@ def checkout(request):
         else:
             remember_details(request.user, order)
             cart.clear()
-            # remember who placed it, so only they can open the success page
             request.session["orders"] = [*request.session.get("orders", []), order.code]
             return redirect("orders:confirmation", code=order.code)
 
@@ -66,8 +64,6 @@ def remember_details(user, order):
     if changed:
         profile.save(update_fields=changed)
 
-
-# What the customer reads under the timeline, for each status
 STATUS_NOTES = {
     Order.Status.PENDING: "E morëm porosinë dhe po e kontrollojmë stokun.",
     Order.Status.CONFIRMED: "Librat po paketohen. Do t'ju njoftojmë kur të nisen.",
