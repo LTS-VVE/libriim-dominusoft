@@ -13,3 +13,6 @@ staticfiles/
 .vscode/
 .idea/
 .DS_Store
+**/migrations/*.py
+!**/migrations/__init__.py
+*.csv
