@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Ndiq porosinë{% endblock %}
+
+{% block content %}
+<h1 class="h2 fw-bold">Ndiq porosinë</h1>
+<p class="text-secondary">Shkruani kodin e porosisë dhe emailin që përdorët kur porositët.</p>
+
+<div class="row g-4">
+  <div class="col-md-5 col-lg-4">
+    <form method="post" class="panel" novalidate data-validate>
+      {% csrf_token %}
+      {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+      <div class="mb-3">{% include "partials/field.html" with field=form.code %}</div>
+      <div class="mb-3">{% include "partials/field.html" with field=form.email %}</div>
+      <button class="btn btn-dark w-100">Shiko gjendjen</button>
+      {% if user.is_authenticated %}
+        <p class="small text-secondary mt-3 mb-0">
+          Porositë që bëni me llogari i gjeni edhe te
+          <a href="{% url 'accounts:profile' %}">Llogaria</a>.</p>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if order %}
+    <div class="col-md-7 col-lg-8">
+      <section class="panel" aria-labelledby="order-title">
+        <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+          <h2 class="h5 fw-bold mb-0" id="order-title">Porosia {{ order.code }}</h2>
+          <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+        <p class="text-secondary mt-2">{{ note }}</p>
+        {% include "partials/order_timeline.html" %}
+        <h3 class="h6 fw-bold mt-4">Librat</h3>
+        {% include "partials/order_summary.html" %}
+        {% if order.is_cancellable %}
+          <a class="btn btn-outline-dark btn-sm mt-3"
+             href="{% url 'orders:cancel' %}?kodi={{ order.code }}">Anulo porosinë</a>
+        {% endif %}
+      </section>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "cart",
     "orders",
     "contact",
+    "accounts",
 ]
 
 MIDDLEWARE = [
@@ -112,6 +113,12 @@ SHOP = {
 }
 
 DEFAULT_FROM_EMAIL = SHOP["email"]
+# Used in emails, where a link needs the full address
+SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
+
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "accounts:profile"
+LOGOUT_REDIRECT_URL = "core:home"
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 if EMAIL_HOST:
     EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))

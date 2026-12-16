@@ -1,12 +1,29 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="bg-body-secondary border rounded p-4 p-md-5 mb-4">
-  <h1 class="fw-bold">Libra për çdo lexues</h1>
-  <p>Porosit sot, paguaj kur të vijë libri.</p>
-  <form action="{% url 'catalog:book_list' %}" class="col-lg-7">
-    {% include "partials/search.html" %}
-  </form>
+<section class="hero mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <p class="eyebrow">Librari online në {{ SHOP.city }}</p>
+      <h1 class="hero-title">Libra për çdo lexues</h1>
+      <p class="lead mb-4">Porosit sot, paguaj kur të vijë libri.</p>
+      <form action="{% url 'catalog:book_list' %}" class="col-xl-10">
+        {% include "partials/search.html" %}
+      </form>
+      <ul class="hero-points">
+        <li>Pagesa në dorëzim</li>
+        <li>Transport falas</li>
+        <li>Pa nevojë për llogari</li>
+      </ul>
+    </div>
+    {% if featured_books %}
+      <div class="col-lg-5 d-none d-lg-block" aria-hidden="true">
+        <div class="hero-books">
+          {% for book in featured_books|slice:":3" %}{% include "partials/cover.html" %}{% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
 </section>
 
 <h2 class="h5 fw-bold">Kategoritë</h2>
@@ -22,7 +39,7 @@
 
 {% if featured_books %}
   <h2 class="h5 fw-bold">Të përzgjedhurat nga libraria</h2>
-  <div class="row row-cols-2 row-cols-md-4 g-4 mb-4">
+  <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-4 mb-4">
     {% for book in featured_books %}
       <div class="col">{% include "partials/book_card.html" %}</div>
     {% endfor %}
@@ -35,7 +52,7 @@
     <a class="small link-secondary" href="{% url 'catalog:book_list' %}">
       Shiko të gjitha</a>
   </div>
-  <div class="row row-cols-2 row-cols-md-4 g-4 mb-4">
+  <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-4 mb-4">
     {% for book in new_books %}
       <div class="col">{% include "partials/book_card.html" %}</div>
     {% endfor %}

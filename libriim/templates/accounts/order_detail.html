@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Porosia {{ order.code }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:profile' %}">Llogaria</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ order.code }}</li>
+  </ol>
+</nav>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="panel">
+      <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+        <h1 class="h4 fw-bold mb-0">Porosia {{ order.code }}</h1>
+        <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+      </div>
+      <p class="small text-secondary">Bërë më {{ order.created_at|date:"j F Y, H:i" }}</p>
+      {% include "partials/order_timeline.html" %}
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <section class="panel">
+      <h2 class="h5 fw-bold">Librat</h2>
+      {% include "partials/order_summary.html" %}
+    </section>
+    <section class="panel mt-4">
+      <h2 class="h5 fw-bold">Dorëzimi</h2>
+      <p class="mb-1">{{ order.first_name }} {{ order.last_name }}</p>
+      <p class="mb-1">{{ order.address }}, {{ order.city }}</p>
+      <p class="mb-0">{{ order.phone }}</p>
+      {% if order.is_cancellable %}
+        <a class="btn btn-outline-dark btn-sm mt-3"
+           href="{% url 'orders:cancel' %}?kodi={{ order.code }}">Anulo porosinë</a>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% load shop_tags %}
+{# Items and total of one order. Needs: order #}
+<ul class="list-unstyled mb-0">
+  {% for item in order.items.all %}
+    <li class="d-flex justify-content-between gap-3 py-1">
+      <span>{{ item.title }} <span class="text-secondary">x{{ item.quantity }}</span></span>
+      <span class="text-nowrap">{{ item.total|lek }}</span>
+    </li>
+  {% endfor %}
+</ul>
+<div class="d-flex justify-content-between border-top mt-2 pt-2">
+  <span>Transporti</span><span>Falas</span>
+</div>
+<div class="d-flex justify-content-between fw-bold">
+  <span>Për t'u paguar në dorëzim</span><span class="text-nowrap">{{ order.total|lek }}</span>
+</div>

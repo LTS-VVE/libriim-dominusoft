@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Llogaria{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Përshëndetje, {{ user.first_name|default:user.username }}</h1>
+    <p class="text-secondary mb-0">{{ user.email }}{% if staff %} · <span class="role">{{ staff.role }}</span>{% endif %}</p>
+  </div>
+  <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button class="btn btn-outline-dark btn-sm px-4">Dil</button>
+  </form>
+</div>
+
+{% if staff %}
+  <section class="panel staff-panel mb-4" aria-labelledby="staff-title">
+    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+      <h2 class="h5 fw-bold mb-0" id="staff-title">Paneli i stafit</h2>
+      <a class="small" href="{% url 'admin:index' %}">Hap panelin e administrimit</a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-4 g-3 mt-1">
+      <div class="col"><a class="stat" href="{% url 'admin:orders_order_changelist' %}?status__exact=pending">
+        <span class="stat-number">{{ staff.pending }}</span><span class="stat-label">Në pritje</span></a></div>
+      <div class="col"><a class="stat" href="{% url 'admin:orders_order_changelist' %}?status__exact=confirmed">
+        <span class="stat-number">{{ staff.to_ship }}</span><span class="stat-label">Për t'u nisur</span></a></div>
+      <div class="col"><a class="stat" href="{% url 'admin:orders_order_changelist' %}?status__exact=shipped">
+        <span class="stat-number">{{ staff.on_the_way }}</span><span class="stat-label">Te korrieri</span></a></div>
+      <div class="col"><a class="stat" href="{% url 'admin:contact_contactrequest_changelist' %}?handled__exact=0">
+        <span class="stat-number">{{ staff.messages }}</span><span class="stat-label">Mesazhe pa përgjigje</span></a></div>
+    </div>
+    <h3 class="h6 fw-bold mt-4">Stok i ulët ({{ staff.low_stock_limit }} kopje ose më pak)</h3>
+    {% if staff.low_stock %}
+      <ul class="list-unstyled mb-0">
+        {% for book in staff.low_stock %}
+          <li class="d-flex justify-content-between border-bottom py-1">
+            <a href="{% url 'admin:catalog_book_change' book.pk %}">{{ book.title }}</a>
+            <span class="{% if book.stock == 0 %}text-danger fw-bold{% endif %}">{{ book.stock }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="small text-secondary mb-0">Asnjë libër me stok të ulët.</p>
+    {% endif %}
+  </section>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="panel" aria-labelledby="orders-title">
+      <h2 class="h5 fw-bold" id="orders-title">Porositë e mia</h2>
+      {% for order in orders %}
+        <a class="order-row" href="{% url 'accounts:order_detail' order.code %}">
+          <span>
+            <span class="fw-bold d-block">{{ order.code }}</span>
+            <span class="small text-secondary">{{ order.created_at|date:"j M Y" }} · {{ order.book_count }} {% if order.book_count == 1 %}libër{% else %}libra{% endif %}</span>
+          </span>
+          <span class="text-end">
+            <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+            <span class="small d-block mt-1">{{ order.total|lek }}</span>
+          </span>
+        </a>
+      {% empty %}
+        <p class="text-secondary mb-2">Ende nuk keni bërë asnjë porosi me këtë llogari.</p>
+        <a class="btn btn-dark btn-sm px-4" href="{% url 'catalog:book_list' %}">Shfleto librat</a>
+      {% endfor %}
+      <p class="small text-secondary mt-3 mb-0">Porositë pa llogari i ndiqni te
+        <a href="{% url 'orders:track' %}">Ndiq porosinë</a>.</p>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="panel" aria-labelledby="details-title">
+      <h2 class="h5 fw-bold" id="details-title">Të dhënat e mia</h2>
+      <p class="small text-secondary">Përdoren për të plotësuar porosinë.</p>
+      <form method="post" novalidate data-validate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-sm-6">{% include "partials/field.html" with field=user_form.first_name %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=user_form.last_name %}</div>
+          <div class="col-12">{% include "partials/field.html" with field=user_form.email %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=profile_form.phone %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=profile_form.city %}</div>
+          <div class="col-12">{% include "partials/field.html" with field=profile_form.address %}</div>
+          <div class="col-12 d-flex flex-wrap gap-3 align-items-center">
+            <button class="btn btn-dark px-4">Ruaj</button>
+            <a class="small" href="{% url 'accounts:password_change' %}">Ndrysho fjalëkalimin</a>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

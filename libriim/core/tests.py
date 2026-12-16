@@ -31,3 +31,20 @@ class ExtrasTest(TestCase):
         response = self.client.get("/kontakt/")
         self.assertContains(response, "Pyetje të shpeshta")
         self.assertContains(response, "Si ta anuloj porosinë?")
+
+    def test_forms_carry_browser_checks(self):
+        self.assertContains(self.client.get("/kontakt/"), 'minlength="10"')
+        self.assertContains(self.client.get("/kontakt/"), "data-validate")
+        self.assertContains(self.client.get("/kontakt/"), "form-validation.js")
+        self.assertContains(self.client.get("/porosia/anulo/"), "data-validate")
+
+    def test_staff_group_has_shop_rights_only(self):
+        from django.contrib.auth.models import Group
+        perms = set(Group.objects.get(name="Staf").permissions
+                    .values_list("codename", flat=True))
+        self.assertIn("add_book", perms)
+        self.assertIn("change_order", perms)
+        self.assertIn("change_contactrequest", perms)
+        self.assertNotIn("delete_book", perms)
+        self.assertNotIn("add_user", perms)
+        self.assertNotIn("change_user", perms)

@@ -1,10 +1,15 @@
+"""Checks for uploaded covers and category photos."""
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 
-def validate_image_type(file):
-    ["jpg", "png", "jpeg", "webp",]
-    message = "Lejohen vetem imazhe JPG, PNG ose WebP. Please check the format.",
+IMAGE_TYPES = ["jpg", "jpeg", "png", "webp"]
+MAX_IMAGE_MB = 2
+
+validate_image_type = FileExtensionValidator(
+    IMAGE_TYPES, message="Lejohen vetëm imazhe JPG, PNG ose WebP."
+)
+
 
 def validate_image_size(file):
-    if file.size > 2 * 1024 * 1024:
-        raise ValidationError("Imazhi duhet te jete me i vogel se 2 MB.")
+    if file.size > MAX_IMAGE_MB * 1024 * 1024:
+        raise ValidationError(f"Imazhi duhet të jetë më i vogël se {MAX_IMAGE_MB} MB.")

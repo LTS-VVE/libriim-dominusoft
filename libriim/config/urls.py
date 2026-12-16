@@ -10,6 +10,7 @@ urlpatterns = [
     path("shporta/", include("cart.urls")),
     path("porosia/", include("orders.urls")),
     path("kontakt/", include("contact.urls")),
+    path("llogaria/", include("accounts.urls")),
 ]
 
 # Django serves uploaded images only while DEBUG=1. In production Nginx does it.

@@ -59,12 +59,20 @@ def place_order(order, lines):
     return order
 
 
+def move_orders(queryset, allowed, new_status):
+    """Move orders to the next status and record when. Returns how many moved."""
+    return queryset.filter(status__in=allowed).update(
+        status=new_status, **{Order.DATE_FIELD[new_status]: timezone.now()}
+    )
+
+
 @transaction.atomic
 def cancel_order(order, reason=""):
     """Cancel and return books to stock. Returns False if not allowed."""
     updated = Order.objects.filter(
         pk=order.pk, status__in=Order.CANCELLABLE
-    ).update(status=Order.Status.CANCELLED, cancel_reason=reason)
+    ).update(status=Order.Status.CANCELLED, cancel_reason=reason,
+             cancelled_at=timezone.now())
     if not updated:
         return False  # already shipped or already cancelled: do not restock twice
     for item in order.items.all():
@@ -79,7 +87,8 @@ def send_confirmation(order):
         subject=f"LibriIm: porosia {order.code}",
         message=(f"Faleminderit {order.first_name}!\n\n{items}\n\n"
                  f"Për t'u paguar në dorëzim: {lek(order.total)}\n"
-                 f"Ruajeni kodin {order.code} nëse doni ta anuloni porosinë."),
+                 f"Ndiqni porosinë me kodin {order.code} dhe këtë email te "
+                 f"{settings.SITE_URL}/porosia/gjurmo/"),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[order.email],
         fail_silently=True,  # a mail problem must not break checkout

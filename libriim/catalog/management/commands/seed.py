@@ -1,87 +1,148 @@
-# For easier more optimal migrations to the database, 
-# please input your ISBN, Category, Price and if Featured via a boolean value.
-# Other details such as descriptions, year and more will be fetched by Google's Books (or your own) API key.
+"""Keep the catalog in step with catalog/data/books.csv.
+
+    python manage.py seed               add new ISBNs, update the rest
+    python manage.py seed --dry-run     only show what would change
+    python manage.py seed --file x.csv  use another file
+
+Each row is: isbn, category, price, stock, featured (yes/no), note.
+A new ISBN is looked up on Google Books for its title, authors, cover and so on.
+A book that is already in the shop only gets its category, price, stock and
+featured flag updated from the file: no Google call, nothing else changes.
+The note column is for you (e.g. the title) and is not read.
+"""
+import csv
 import time
-import os
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
 from django.core.files.base import ContentFile
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
+from django.db.models import Value
+from django.db.models.functions import Replace
+
 from catalog import google_books
 from catalog.models import Author, Book, Category, Publisher
 
+DEFAULT_FILE = Path(__file__).resolve().parents[2] / "data" / "books.csv"
+YES = {"yes", "po", "true", "1", "x"}
 
-# (ISBN, category, price in lekë, stock, featured)
-BOOKS = [
-    ("9780747532699", "Romane", 1800, 5, True),     # Harry Potter 1
-    ("9780141439518", "Romane", 1200, 4, False),    # Pride and Prejudice
-    ("9780451524935", "Romane", 1100, 6, True),     # 1984
-    ("9780061120084", "Romane", 1400, 3, False),    # To Kill a Mockingbird
-    ("9780743273565", "Romane", 1300, 5, False),    # The Great Gatsby
-    ("9780316769488", "Romane", 1300, 2, False),    # The Catcher in the Rye
-    ("9780140449136", "Romane", 1600, 3, False),    # Crime and Punishment
-    ("9780062315007", "Romane", 1500, 7, True),     # The Alchemist
-    ("9780547928227", "Fantazi", 1500, 4, False),   # The Hobbit
-    ("9780544003415", "Fantazi", 3500, 2, False),   # The Lord of the Rings
-    ("9780553380163", "Shkencë", 1700, 3, False),   # A Brief History of Time
-    ("9780062316097", "Histori", 2200, 5, True),    # Sapiens
-    ("9780735211292", "Zhvillim personal", 2000, 8, False),  # Atomic Habits
-    ("9780374533557", "Zhvillim personal", 2100, 3, False),  # Thinking, Fast and Slow
-    ("9780132350884", "Programim", 3800, 2, False),  # Clean Code
-    ("9781593279288", "Programim", 3200, 4, False),  # Python Crash Course
-    ("9780262033848", "Programim", 6500, 1, False),  # Introduction to Algorithms
-    ("9780064400558", "Fëmijë", 900, 6, False),     # Charlotte's Web
-    ("9780142410318", "Fëmijë", 1000, 5, False),    # Charlie and the Chocolate Factory
-    ("9780394800011", "Fëmijë", 800, 4, False),     # The Cat in the Hat
-]
+
+def find_book(isbn):
+    """The same ISBN may be saved with or without dashes."""
+    return (Book.objects.annotate(isbn_clean=Replace("isbn", Value("-"), Value("")))
+            .filter(isbn_clean=isbn).first())
+
+
+def read_rows(path):
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+    except FileNotFoundError:
+        raise CommandError(f"File not found: {path}")
+
+    clean = []
+    for number, row in enumerate(rows, start=2):  # row 1 is the header
+        isbn = google_books.clean_isbn(row.get("isbn") or "")
+        if not isbn:
+            continue  # blank line
+        try:
+            clean.append({
+                "line": number,
+                "isbn": isbn,
+                "category": row["category"].strip(),
+                "price": Decimal(row["price"].strip()),
+                "stock": int(row["stock"].strip()),
+                "featured": (row.get("featured") or "").strip().lower() in YES,
+            })
+        except (KeyError, InvalidOperation, ValueError, AttributeError):
+            raise CommandError(f"Line {number} of {path.name} is not valid: {row}")
+        if clean[-1]["stock"] < 0:
+            raise CommandError(f"Line {number}: stock cannot be negative.")
+    return clean
 
 
 class Command(BaseCommand):
-    help = "Add real books by ISBN, filled in from Google Books"
-    def recipt(self):
-        return os.path.abspath(__file__)
+    help = "Add new books from books.csv and update stock and prices of existing ones"
+
+    def add_arguments(self, parser):
+        parser.add_argument("--file", type=Path, default=DEFAULT_FILE)
+        parser.add_argument("--dry-run", action="store_true",
+                            help="show what would change, change nothing")
+
     def handle(self, *args, **opts):
-        added = 0
-        for isbn, cat_name, price, stock, featured in BOOKS:
-            if Book.objects.filter(isbn=isbn).exists():
-                self.stdout.write(f"exists: {isbn}")
-                continue
+        rows = read_rows(opts["file"])
+        dry = opts["dry_run"]
+        added = updated = 0
+
+        for row in rows:
+            book = find_book(row["isbn"])
+            if book:
+                updated += self.update(book, row, dry)
+            else:
+                added += self.add(row, dry)
+
+        prefix = "Would add" if dry else "Added"
+        self.stdout.write(f"{prefix} {added}, updated {updated}, "
+                          f"{len(rows) - added - updated} unchanged.")
+
+    def update(self, book, row, dry):
+        category = Category.objects.filter(name=row["category"]).first()
+        new = {"price": row["price"], "stock": row["stock"], "is_featured": row["featured"]}
+        changes = [f"{field} {getattr(book, field)} -> {value}"
+                   for field, value in new.items() if getattr(book, field) != value]
+        if category is None or category != book.category:
+            changes.append(f"category {book.category} -> {row['category']}")
+        if not changes:
+            return 0
+
+        self.stdout.write(f"update: {book.title} ({', '.join(changes)})")
+        if not dry:
+            for field, value in new.items():
+                setattr(book, field, value)
+            book.category = category or Category.objects.create(name=row["category"])
+            book.save()
+        return 1
+
+    def add(self, row, dry):
+        isbn = row["isbn"]
+        if dry:
+            self.stdout.write(f"new: {isbn} (would look it up on Google Books)")
+            return 1
+        try:
+            info = google_books.lookup(isbn)
+        except Exception as e:
+            self.stderr.write(f"error: {isbn} ({e})")
+            return 0
+        if not info:
+            self.stdout.write(self.style.WARNING(
+                f"not found on Google Books: {isbn} (line {row['line']}), add it in the admin"))
+            return 0
+
+        publisher = None
+        if info.get("publisher"):
+            publisher = Publisher.objects.get_or_create(name=info["publisher"][:150])[0]
+        book = Book.objects.create(
+            category=Category.objects.get_or_create(name=row["category"])[0],
+            isbn=isbn,
+            title=info.get("title", "")[:200],
+            publisher=publisher,
+            description=info.get("description", ""),
+            year=google_books.year(info),
+            language=google_books.language(info),
+            price=row["price"],
+            stock=row["stock"],
+            is_featured=row["featured"],
+        )
+        names = info.get("authors") or ["I panjohur"]
+        book.authors.set([Author.objects.get_or_create(name=n[:150])[0] for n in names])
+
+        url = google_books.cover_url(info)
+        if url:
             try:
-                info = google_books.lookup(isbn)
+                book.cover.save(f"{isbn}.jpg", ContentFile(google_books.get(url)), save=True)
             except Exception as e:
-                self.stderr.write(f"error: {isbn} ({e})")
-                continue
-            if not info:
-                self.stdout.write(self.style.WARNING(f"not found: {isbn}"))
-                continue
+                self.stderr.write(f"no cover: {book} ({e})")
 
-            publisher = None
-            if info.get("publisher"):
-                publisher = Publisher.objects.get_or_create(name=info["publisher"][:150])[0]
-
-            book = Book.objects.create(
-                category=Category.objects.get_or_create(name=cat_name)[0],
-                isbn=isbn,
-                title=info.get("title", "")[:200],
-                publisher=publisher,
-                description=info.get("description", ""),
-                year=google_books.year(info),
-                language=google_books.language(info),
-                price=price,
-                stock=stock,
-                is_featured=featured,
-            )
-            names = info.get("authors") or ["I panjohur"]
-            book.authors.set([Author.objects.get_or_create(name=n[:150])[0] for n in names])
-
-            url = google_books.cover_url(info)
-            if url:
-                try:
-                    book.cover.save(f"{isbn}.jpg", ContentFile(google_books.get(url)), save=True)
-                except Exception as e:
-                    self.stderr.write(f"no cover: {book} ({e})")
-
-            added += 1
-            self.stdout.write(self.style.SUCCESS(f"ok: {book}"))
-            time.sleep(0.3)
-
-        self.stdout.write(f"\nAdded {added} books.\nTo achieve more books, check your stock.")   
-        return(f"\nSeed file path at: {self.recipt()}")
+        self.stdout.write(self.style.SUCCESS(f"new: {book}"))
+        time.sleep(0.3)  # be gentle with the API
+        return 1

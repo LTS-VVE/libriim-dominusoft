@@ -9,6 +9,14 @@ BAD_EMAIL = "Shkruani një email të vlefshëm."
 BAD_PHONE = "Shkruani një numër telefoni të vlefshëm."
 
 
+def check_phone(value):
+    """Albanian numbers: 06X XXX XXXX, 04 XXX XXXX, +355 ... Returns it without spaces."""
+    phone = re.sub(r"[\s().\-/]", "", value)
+    if not re.fullmatch(r"(\+355|00355|0)\d{8,9}", phone):
+        raise forms.ValidationError(BAD_PHONE)
+    return phone
+
+
 class BootstrapMixin:
     """Adds Bootstrap classes, including the red border on errors."""
 
@@ -35,7 +43,7 @@ class CheckoutForm(BootstrapMixin, forms.ModelForm):
         }
         widgets = {
             "email": forms.EmailInput(attrs={"placeholder": "emri@shembull.al"}),
-            "phone": forms.TextInput(attrs={"placeholder": "06X XXX XXXX"}),
+            "phone": forms.TextInput(attrs={"placeholder": "06X XXX XXXX", "data-phone": ""}),
             "note": forms.Textarea(attrs={"rows": 3, "maxlength": 500}),
         }
         error_messages = {"email": {"invalid": BAD_EMAIL}}
@@ -45,11 +53,20 @@ class CheckoutForm(BootstrapMixin, forms.ModelForm):
         self.style()
 
     def clean_phone(self):
-        phone = re.sub(r"[\s().\-/]", "", self.cleaned_data["phone"])
-        # Albanian numbers: 06X XXX XXXX, 04 XXX XXXX, +355 ...
-        if not re.fullmatch(r"(\+355|00355|0)\d{8,9}", phone):
-            raise forms.ValidationError(BAD_PHONE)
-        return phone
+        return check_phone(self.cleaned_data["phone"])
+
+
+class TrackForm(BootstrapMixin, forms.Form):
+    code = forms.CharField(
+        label="Kodi i porosisë", max_length=20,
+        widget=forms.TextInput(attrs={"placeholder": "LI-2026-0001"}),
+    )
+    email = forms.EmailField(label="Emaili që përdorët në porosi",
+                             error_messages={"invalid": BAD_EMAIL})
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.style()
 
 
 class CancelForm(BootstrapMixin, forms.Form):

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 from catalog.models import Book
@@ -12,7 +13,21 @@ class Order(models.Model):
         CANCELLED = "cancelled", "Anuluar"
 
     CANCELLABLE = [Status.PENDING, Status.CONFIRMED]
+    # The steps a customer sees on the tracking page, in order
+    STEPS = [
+        (Status.PENDING, "created_at", "Porosia u pranua"),
+        (Status.CONFIRMED, "confirmed_at", "Porosia u konfirmua"),
+        (Status.SHIPPED, "shipped_at", "U nis me korrier"),
+        (Status.DELIVERED, "delivered_at", "U dorëzua dhe u pagua"),
+    ]
+    # The date field that each status fills in
+    DATE_FIELD = {status: field for status, field, _ in STEPS[1:]}
+    DATE_FIELD[Status.CANCELLED] = "cancelled_at"
 
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="orders", verbose_name="llogaria",
+    )
     code = models.CharField("kodi", max_length=20, unique=True, null=True)
     first_name = models.CharField("emri", max_length=60)
     last_name = models.CharField("mbiemri", max_length=60)
@@ -27,6 +42,10 @@ class Order(models.Model):
     total = models.DecimalField("totali", max_digits=12, decimal_places=2, default=0)
     cancel_reason = models.TextField("arsyeja e anulimit", blank=True)
     created_at = models.DateTimeField("krijuar më", auto_now_add=True)
+    confirmed_at = models.DateTimeField("konfirmuar më", null=True, blank=True)
+    shipped_at = models.DateTimeField("dërguar më", null=True, blank=True)
+    delivered_at = models.DateTimeField("dorëzuar më", null=True, blank=True)
+    cancelled_at = models.DateTimeField("anuluar më", null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -35,6 +54,35 @@ class Order(models.Model):
 
     def __str__(self):
         return self.code or f"#{self.pk}"
+
+    @property
+    def book_count(self):
+        """Copies in the order: 2 x one book counts as 2."""
+        return sum(item.quantity for item in self.items.all())
+
+    @property
+    def is_cancellable(self):
+        return self.status in self.CANCELLABLE
+
+    def timeline(self):
+        """The tracking steps, each with its label, date and whether it is reached."""
+        statuses = [status for status, _, _ in self.STEPS]
+        if self.status == self.Status.CANCELLED:
+            # how far it got before it was cancelled
+            reached = max((i for i, (_, field, _) in enumerate(self.STEPS)
+                           if getattr(self, field)), default=0)
+        else:
+            reached = statuses.index(self.status)
+
+        steps = [{"label": label, "when": getattr(self, field),
+                  "done": i <= reached, "current": i == reached}
+                 for i, (_, field, label) in enumerate(self.STEPS)]
+        if self.status == self.Status.CANCELLED:
+            steps = steps[:reached + 1]
+            steps[-1]["current"] = False
+            steps.append({"label": "Porosia u anulua", "when": self.cancelled_at,
+                          "done": True, "current": True, "cancelled": True})
+        return steps
 
 
 class OrderItem(models.Model):

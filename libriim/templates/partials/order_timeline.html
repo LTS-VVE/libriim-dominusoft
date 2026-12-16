@@ -1,0 +1,15 @@
+{# The steps of one order. Needs: order #}
+<ol class="timeline" aria-label="Gjendja e porosisë">
+  {% for step in order.timeline %}
+    <li class="timeline-step{% if step.done %} done{% endif %}{% if step.current %} current{% endif %}{% if step.cancelled %} cancelled{% endif %}"
+        {% if step.current %}aria-current="step"{% endif %}>
+      <span class="timeline-dot" aria-hidden="true"></span>
+      <span class="timeline-label">{{ step.label }}</span>
+      {% if step.when %}
+        <time class="timeline-date" datetime="{{ step.when|date:'c' }}">{{ step.when|date:"j M Y, H:i" }}</time>
+      {% elif not step.done %}
+        <span class="timeline-date">Ende jo</span>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ol>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Hyr{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h1 class="h3 fw-bold">Hyr në llogari</h1>
+  <p class="text-secondary">Me llogari, porosia plotësohet vetë dhe porositë i gjeni në një vend.</p>
+  {% for error in form.non_field_errors %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endfor %}
+  <form method="post" novalidate data-validate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="mb-3">{% include "partials/field.html" with field=form.username %}</div>
+    <div class="mb-3">{% include "partials/field.html" with field=form.password %}</div>
+    <button class="btn btn-dark w-100">Hyr</button>
+  </form>
+  <p class="small text-center mt-4 mb-0">Nuk keni llogari?
+    <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Regjistrohuni</a></p>
+  <p class="small text-center text-secondary mt-2 mb-0">Mund të porosisni edhe pa llogari.</p>
+</div>
+{% endblock %}

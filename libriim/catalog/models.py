@@ -5,10 +5,9 @@ from django.urls import reverse
 from django.utils.text import slugify
 from .utils import normalize
 from .validators import validate_image_size, validate_image_type
-from .utils import normalize
 
 def unique_slug(instance, text):
-    """extension with unique slug ID"""
+    """Make a slug no other row uses: roman, roman-2, roman-3."""
     base = slugify(normalize(text))[:200] or "x"
     slug, n = base, 2
     others = type(instance).objects.exclude(pk=instance.pk)
@@ -19,10 +18,9 @@ def unique_slug(instance, text):
 class Category(models.Model):
     name = models.CharField("emri", max_length=80, unique=True)
     slug = models.SlugField(max_length=220, unique=True, blank=True)
-    image = models.ImageField("foto", upload_to="categories/", blank=True)
+    image = models.ImageField("foto", upload_to="categories/", blank=True,
+                              validators=[validate_image_type, validate_image_size])
     order = models.PositiveIntegerField("renditja", default=0)
-    cover = models.ImageField("kopertina", upload_to="covers/", blank=True,
-                          validators=[validate_image_type, validate_image_size])
 
     class Meta:
         ordering = ["order", "name"]
@@ -105,7 +103,11 @@ class Book(models.Model):
     description = models.TextField("përshkrimi", blank=True)
     price = models.DecimalField("çmimi (lekë)", max_digits=10, decimal_places=2)
     stock = models.PositiveIntegerField("stoku", default=0)
-    cover = models.ImageField("kopertina", upload_to="covers/", blank=True)
+    cover = models.ImageField(
+        "kopertina", upload_to="covers/", blank=True,
+        validators=[validate_image_type, validate_image_size],
+        help_text="JPG, PNG ose WebP, deri në 2 MB.",
+    )
     is_active = models.BooleanField("i dukshëm", default=True)
     is_featured = models.BooleanField(
         "i përzgjedhur", default=False,
@@ -114,8 +116,7 @@ class Book(models.Model):
     created_at = models.DateTimeField("shtuar më", auto_now_add=True)
     # Filled automatically, used only by the search box
     search_text = models.CharField(max_length=400, editable=False)
-    cover = models.ImageField("kopertina", upload_to="covers/", blank=True,
-                              validators=[validate_image_type, validate_image_size])
+
     objects = BookQuerySet.as_manager()
 
     class Meta:

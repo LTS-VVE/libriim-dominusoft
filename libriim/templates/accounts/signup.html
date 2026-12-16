@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Regjistrohu{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h1 class="h3 fw-bold">Krijo llogari</h1>
+  <p class="text-secondary">Falas. Llogaria nuk nevojitet për të porositur, por ruan të dhënat dhe porositë tuaja.</p>
+  <form method="post" novalidate data-validate>
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-sm-6">{% include "partials/field.html" with field=form.first_name %}</div>
+      <div class="col-sm-6">{% include "partials/field.html" with field=form.last_name %}</div>
+      <div class="col-12">{% include "partials/field.html" with field=form.email %}</div>
+      <div class="col-12">{% include "partials/field.html" with field=form.password1 %}
+        <div class="form-text">Të paktën 8 karaktere, jo vetëm numra.</div></div>
+      <div class="col-12">{% include "partials/field.html" with field=form.password2 %}</div>
+      <div class="col-12"><button class="btn btn-dark w-100">Krijo llogarinë</button></div>
+    </div>
+  </form>
+  <p class="small text-center mt-4 mb-0">Keni llogari? <a href="{% url 'accounts:login' %}">Hyni</a></p>
+</div>
+{% endblock %}

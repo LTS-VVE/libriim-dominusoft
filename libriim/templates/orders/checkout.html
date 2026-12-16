@@ -9,7 +9,7 @@
     <a class="alert-link" href="{% url 'cart:detail' %}">Hap shportën</a></div>
 {% endfor %}
 
-<form method="post" class="row g-4" novalidate>
+<form method="post" class="row g-4" novalidate data-validate>
   {% csrf_token %}
   <div class="col-lg-8">
     <div class="row g-3">

@@ -1,8 +1,28 @@
-<footer class="bg-body-secondary border-top py-3 small text-secondary">
-  <div align=center class="container">
-    {{ SHOP.name }} | {{ SHOP.city }} |
-    <a class="link-secondary" href="mailto:{{ SHOP.email }}">{{ SHOP.email }}</a> |
-    <a class="link-secondary" href="{% url 'contact:contact' %}">Contact</a>
-    <br> ALL RIGHTS RESERVED {{ SHOP.year }} &copy;
+<footer class="site-footer">
+  <div class="container py-5">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <a class="footer-brand" href="{% url 'core:home' %}">{{ SHOP.name }}</a>
+        <p class="mt-2 mb-0">Librari online në {{ SHOP.city }}.<br>Porosit sot, paguaj kur të vijë libri.</p>
+      </div>
+      <nav class="col-6 col-md-3" aria-labelledby="footer-shop">
+        <h2 class="footer-title" id="footer-shop">Dyqani</h2>
+        <ul class="list-unstyled mb-0">
+          <li><a href="{% url 'catalog:book_list' %}">Books</a></li>
+          <li><a href="{% url 'catalog:categories' %}">Categories</a></li>
+          <li><a href="{% url 'core:about' %}">About</a></li>
+        </ul>
+      </nav>
+      <nav class="col-6 col-md-4" aria-labelledby="footer-help">
+        <h2 class="footer-title" id="footer-help">Ndihmë</h2>
+        <ul class="list-unstyled mb-0">
+          <li><a href="{% url 'orders:track' %}">Ndiq porosinë</a></li>
+          <li><a href="{% url 'orders:cancel' %}">Anulo porosinë</a></li>
+          <li><a href="{% url 'contact:contact' %}">Contact</a></li>
+          <li><a href="mailto:{{ SHOP.email }}">{{ SHOP.email }}</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-bottom mb-0">&copy; {{ SHOP.year }} {{ SHOP.name }}. Të gjitha të drejtat e rezervuara.</p>
   </div>
 </footer>

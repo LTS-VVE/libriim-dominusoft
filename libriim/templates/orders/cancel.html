@@ -8,7 +8,7 @@
     <div class="alert alert-success">Porosia u anulua. Librat u kthyen në stok.</div>
   {% else %}
     {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
-    <form method="post" novalidate>
+    <form method="post" novalidate data-validate>
       {% csrf_token %}
       <div class="mb-3">{% include "partials/field.html" with field=form.code %}</div>
       <div class="mb-3">{% include "partials/field.html" with field=form.email %}</div>

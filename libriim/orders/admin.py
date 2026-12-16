@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from .models import Order, OrderItem
-from .services import cancel_order
+from .services import cancel_order, move_orders
 
 
 class OrderItemInline(admin.TabularInline):
@@ -21,7 +21,8 @@ class OrderAdmin(admin.ModelAdmin):
     list_filter = ["status", "created_at"]
     search_fields = ["code", "email", "phone", "last_name"]
     # status is changed only with the actions below, so stock stays correct
-    readonly_fields = ["code", "status", "total", "cancel_reason", "created_at"]
+    readonly_fields = ["code", "user", "status", "total", "cancel_reason", "created_at",
+                       "confirmed_at", "shipped_at", "delivered_at", "cancelled_at"]
     inlines = [OrderItemInline]
     actions = ["confirm", "ship", "deliver", "cancel"]
 
@@ -29,10 +30,11 @@ class OrderAdmin(admin.ModelAdmin):
         return False
 
     def has_delete_permission(self, request, obj=None):
-        return True
+        # orders stay in the history, even cancelled ones
+        return False
 
     def move(self, request, queryset, allowed, new_status):
-        changed = queryset.filter(status__in=allowed).update(status=new_status)
+        changed = move_orders(queryset, allowed, new_status)
         self.message_user(request, f"U ndryshuan {changed} porosi.")
     
     @admin.action(description="Konfirmo (nga Në pritje)", permissions=["change"])

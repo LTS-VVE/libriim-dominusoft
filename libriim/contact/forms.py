@@ -14,7 +14,10 @@ class ContactForm(BootstrapMixin, forms.ModelForm):
         fields = ["name", "email", "subject", "message"]
         labels = {"name": "Emri", "email": "Email",
                   "subject": "Subjekti", "message": "Mesazhi"}
-        widgets = {"message": forms.Textarea(attrs={"rows": 5, "maxlength": 3000})}
+        widgets = {"message": forms.Textarea(attrs={
+            "rows": 5, "maxlength": 3000, "minlength": 10,
+            "data-min-message": "Mesazhi duhet të ketë të paktën 10 karaktere.",
+        })}
         error_messages = {"email": {"invalid": BAD_EMAIL}}
 
     def __init__(self, *args, **kwargs):
