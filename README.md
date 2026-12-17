@@ -174,6 +174,32 @@ Before going live, set `DEBUG=0`, a real `ALLOWED_HOSTS`, run `python3 manage.py
 - `Project_Requirements.md`: audience, user journey, data model and business rules
 - `Sitemap.pdf` and `Wireframe.pdf`: the pages and how they connect
 
+## Note:
+
+> [!CAUTION]
+> The following code is important for the .env file. Never commit it in public. Never modify the .gitignore to remove the .env or It's extensions!
+```python
+SECRET_KEY=change-me
+DEBUG=1
+ALLOWED_HOSTS=127.0.0.1,localhost
+CSRF_TRUSTED_ORIGINS=
+
+DB_NAME=libriim_db
+DB_USER=libriim_user
+DB_PASSWORD=change-me
+DB_HOST=localhost
+DB_PORT=5432
+
+# Optional
+GOOGLE_BOOKS_API_KEY=
+EMAIL_HOST=
+EMAIL_PORT=587
+EMAIL_HOST_USER=
+EMAIL_HOST_PASSWORD=
+SITE_URL=http://127.0.0.1:8000
+HTTPS=0
+```
+
 ## Author
 
 Daniel Agalliu, full stack developer intern.
