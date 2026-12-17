@@ -27,11 +27,11 @@ class OrderAdmin(admin.ModelAdmin):
     actions = ["confirm", "ship", "deliver", "cancel"]
 
     def has_add_permission(self, request):
-        return False
+        return True
 
     def has_delete_permission(self, request, obj=None):
         # orders stay in the history, even cancelled ones
-        return False
+        return True
 
     def move(self, request, queryset, allowed, new_status):
         changed = move_orders(queryset, allowed, new_status)
