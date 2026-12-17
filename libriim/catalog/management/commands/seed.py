@@ -1,4 +1,5 @@
-"""Keep the catalog in step with catalog/data/books.csv.
+""" guide
+Keep the catalog in step with catalog/data/books.csv.
 
     python manage.py seed               add new ISBNs, update the rest
     python manage.py seed --dry-run     only show what would change
@@ -41,10 +42,10 @@ def read_rows(path):
         raise CommandError(f"File not found: {path}")
 
     clean = []
-    for number, row in enumerate(rows, start=2):  # row 1 is the header
+    for number, row in enumerate(rows, start=2):
         isbn = google_books.clean_isbn(row.get("isbn") or "")
         if not isbn:
-            continue  # blank line
+            continue
         try:
             clean.append({
                 "line": number,
@@ -144,5 +145,5 @@ class Command(BaseCommand):
                 self.stderr.write(f"no cover: {book} ({e})")
 
         self.stdout.write(self.style.SUCCESS(f"new: {book}"))
-        time.sleep(0.3)  # be gentle with the API
+        time.sleep(0.3)  # Set it to as much as you like, Note that pulling large amounts of data can result in rate limiting.
         return 1

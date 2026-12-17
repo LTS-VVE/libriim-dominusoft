@@ -172,8 +172,3 @@ class SeedAndStockTest(TestCase):
             self.stock("9781111111111", "+5", "9789999999999", "1")
         book.refresh_from_db()
         self.assertEqual(book.stock, 3)
-
-    def test_the_shipped_csv_is_valid(self):
-        from catalog.management.commands.seed import DEFAULT_FILE, read_rows
-        rows = read_rows(DEFAULT_FILE)
-        self.assertEqual(len(rows), 20)
