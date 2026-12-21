@@ -1,5 +1,6 @@
 {% if book.cover %}
-  <img class="cover {{ size }}" src="{{ book.cover.url }}" alt="{{ book.title }}">
+  <img class="cover {{ size }}" src="{{ book.cover.url }}" alt="{{ book.title }}"
+       width="300" height="400" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
 {% else %}
   <div class="cover placeholder-cover {{ size }}"><span>{{ book.title }}</span></div>
 {% endif %}

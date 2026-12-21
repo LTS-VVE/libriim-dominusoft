@@ -15,7 +15,7 @@
 </nav>
 
 <div class="row g-4">
-  <div class="col-md-4">{% include "partials/cover.html" with size="large" %}</div>
+  <div class="col-md-4">{% include "partials/cover.html" with size="large" eager=True %}</div>
   <div class="col-md-8">
     <h1 class="h2 fw-bold">{{ book.title }}</h1>
     <div class="text-secondary">nga {{ book.author_names }}</div>

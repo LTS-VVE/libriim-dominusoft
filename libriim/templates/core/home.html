@@ -19,7 +19,7 @@
     {% if featured_books %}
       <div class="col-lg-5 d-none d-lg-block" aria-hidden="true">
         <div class="hero-books">
-          {% for book in featured_books|slice:":3" %}{% include "partials/cover.html" %}{% endfor %}
+          {% for book in featured_books|slice:":3" %}{% include "partials/cover.html" with eager=True %}{% endfor %}
         </div>
       </div>
     {% endif %}

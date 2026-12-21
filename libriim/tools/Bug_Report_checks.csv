@@ -9,7 +9,7 @@ Page,Browser,Width,Result,Problems,Screenshot
 /kontakt/,chromium,phone (390px),OK,,screenshots/chromium-phone-kontakt.jpg
 /llogaria/hyr/,chromium,phone (390px),OK,,screenshots/chromium-phone-llogaria_hyr.jpg
 /llogaria/regjistrohu/,chromium,phone (390px),OK,,screenshots/chromium-phone-llogaria_regjistrohu.jpg
-/nuk-ekziston/,chromium,phone (390px),FAIL,Scrolls sideways by 29px,screenshots/chromium-phone-nuk-ekziston.jpg
+/nuk-ekziston/,chromium,phone (390px),OK,,screenshots/chromium-phone-nuk-ekziston.jpg
 /,chromium,tablet (768px),OK,,screenshots/chromium-tablet-home.jpg
 /rreth-nesh/,chromium,tablet (768px),OK,,screenshots/chromium-tablet-rreth-nesh.jpg
 /librat/,chromium,tablet (768px),OK,,screenshots/chromium-tablet-librat.jpg
@@ -42,7 +42,7 @@ Page,Browser,Width,Result,Problems,Screenshot
 /kontakt/,firefox,phone (390px),OK,,screenshots/firefox-phone-kontakt.jpg
 /llogaria/hyr/,firefox,phone (390px),OK,,screenshots/firefox-phone-llogaria_hyr.jpg
 /llogaria/regjistrohu/,firefox,phone (390px),OK,,screenshots/firefox-phone-llogaria_regjistrohu.jpg
-/nuk-ekziston/,firefox,phone (390px),FAIL,Scrolls sideways by 67px,screenshots/firefox-phone-nuk-ekziston.jpg
+/nuk-ekziston/,firefox,phone (390px),OK,,screenshots/firefox-phone-nuk-ekziston.jpg
 /,firefox,tablet (768px),OK,,screenshots/firefox-tablet-home.jpg
 /rreth-nesh/,firefox,tablet (768px),OK,,screenshots/firefox-tablet-rreth-nesh.jpg
 /librat/,firefox,tablet (768px),OK,,screenshots/firefox-tablet-librat.jpg

@@ -21,6 +21,7 @@
   --bs-tertiary-bg-rgb: 245, 240, 233;
 }
 
+.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; overflow: hidden; }
 .navbar-brand { font-family: "Rubik Dirt", "Rubik", sans-serif; font-size: 1.6rem;
                 font-weight: 400 !important; color: var(--accent) !important; }
 .navbar .nav-link { color: var(--ink); }

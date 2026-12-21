@@ -3,6 +3,8 @@ from django.db.models.signals import m2m_changed
 from django.dispatch import receiver
 from django.urls import reverse
 from django.utils.text import slugify
+from PIL import Image
+
 from .utils import normalize
 from .validators import validate_image_size, validate_image_type
 
@@ -140,6 +142,16 @@ class Book(models.Model):
             self.slug = unique_slug(self, self.title)
         self.search_text = self.build_search_text()
         super().save(*args, **kwargs)
+        self.shrink_cover()
+    
+    def shrink_cover(self, max_size=(600, 900)):
+        if not self.cover:
+            return
+        with Image.open(self.cover.path) as img:
+            if img.width <= max_size[0] and img.height <= max_size[1]:
+                return
+            img.thumbnail(max_size)
+            img.save(self.cover.path, quality=85, optimize=True)
 
     def get_absolute_url(self):
         return reverse("catalog:book_detail", args=[self.slug])
