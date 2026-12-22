@@ -1,5 +1,4 @@
-// Checks forms marked with data-validate before they are sent.
-// It only saves the customer a round trip: the server checks everything again.
+// client side checks, server validates again anyway
 const MESSAGES = {
   required: "Kjo fushë është e detyrueshme.",
   email: "Shkruani një email të vlefshëm.",
@@ -7,7 +6,7 @@ const MESSAGES = {
   minlength: (n) => `Duhet të ketë të paktën ${n} karaktere.`,
 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-// Same rule as the server: 06X XXX XXXX, 04 XXX XXXX or +355 ...
+// albanian phone formats: 06x, 04, +355
 const PHONE = /^(\+355|00355|0)\d{8,9}$/;
 
 function problemWith(field) {
@@ -24,7 +23,7 @@ function problemWith(field) {
 
 function showProblem(field, message) {
   const wrap = field.parentElement;
-  // the server's old message for this field no longer applies
+  // clear old server error once user types
   wrap.querySelectorAll(".invalid-feedback:not(.js-feedback)").forEach((el) => el.remove());
 
   let box = wrap.querySelector(".js-feedback");
@@ -72,7 +71,7 @@ document.querySelectorAll("form[data-validate]").forEach((form) => {
       bad[0].focus();
       return;
     }
-    // stop a double click from sending the same order twice
+    // prevent double submit
     form.querySelectorAll("button:not([type=button])").forEach((button) => {
       button.disabled = true;
     });

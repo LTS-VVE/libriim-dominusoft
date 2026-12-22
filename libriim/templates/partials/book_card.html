@@ -1,5 +1,5 @@
 {% load shop_tags %}
-<div class="h-100 d-flex flex-column">
+<article class="h-100 d-flex flex-column">
   <a href="{{ book.get_absolute_url }}">{% include "partials/cover.html" %}</a>
   <a class="book-title fw-bold link-dark text-decoration-none mt-2"
      href="{{ book.get_absolute_url }}">{{ book.title }}</a>
@@ -17,4 +17,4 @@
       <span class="small text-danger">Pa stok</span>
     {% endif %}
   </div>
-</div>
+</article>

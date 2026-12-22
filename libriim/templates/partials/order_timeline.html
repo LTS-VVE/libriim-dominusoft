@@ -1,4 +1,4 @@
-{# The steps of one order. Needs: order #}
+{# order status steps, needs: order #}
 <ol class="timeline" aria-label="Gjendja e porosisë">
   {% for step in order.timeline %}
     <li class="timeline-step{% if step.done %} done{% endif %}{% if step.current %} current{% endif %}{% if step.cancelled %} cancelled{% endif %}"

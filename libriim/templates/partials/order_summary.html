@@ -1,5 +1,5 @@
 {% load shop_tags %}
-{# Items and total of one order. Needs: order #}
+{# order items + total, needs: order #}
 <ul class="list-unstyled mb-0">
   {% for item in order.items.all %}
     <li class="d-flex justify-content-between gap-3 py-1">

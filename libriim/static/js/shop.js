@@ -1,9 +1,9 @@
-// Submit the form when a sort box or cart quantity changes
+// autosubmit on change (sort, cart qty)
 document.querySelectorAll("[data-autosubmit]").forEach((el) => {
   el.addEventListener("change", () => el.form.requestSubmit());
 });
 
-// The - and + buttons on the book page. The server still checks the stock.
+// +/- buttons on book page, clamp to stock
 document.querySelectorAll(".qty").forEach((box) => {
   const input = box.querySelector("input");
   const max = Number(box.dataset.max);
