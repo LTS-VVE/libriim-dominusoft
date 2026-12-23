@@ -112,6 +112,7 @@ Never commit `.env`. It is already in `.gitignore`.
 ### 4. Set up the database and start the server
 
 ```bash
+python3 manage.py makemigrations
 python3 manage.py migrate
 python3 manage.py createsuperuser
 python3 manage.py seed          # optional: adds about 20 real books from Google Books
