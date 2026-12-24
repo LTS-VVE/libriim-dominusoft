@@ -24,7 +24,7 @@
         </thead>
         <tbody>
           {% for line in lines %}
-            <tr>
+            <tr {% if line.available %}data-cart-row data-price="{{ line.book.price|stringformat:'s' }}"{% endif %}>
               <td>
                 <div class="d-flex gap-2 align-items-center">
                   {% include "partials/cover.html" with book=line.book size="thumb" %}
@@ -51,7 +51,7 @@
                   {{ line.quantity }}
                 {% endif %}
               </td>
-              <td>{% if line.available %}{{ line.total|num }}{% endif %}</td>
+              <td data-line-total>{% if line.available %}{{ line.total|num }}{% endif %}</td>
               <td>
                 <form method="post" action="{% url 'cart:remove' line.book.pk %}">
                   {% csrf_token %}
@@ -73,11 +73,11 @@
     <div class="border rounded p-3">
       <h2 class="h5 fw-bold">Përmbledhje</h2>
       <div class="d-flex justify-content-between my-2">
-        <span>Nëntotali</span><span>{{ subtotal|lek }}</span></div>
+        <span>Nëntotali</span><span data-cart-subtotal>{{ subtotal|lek }}</span></div>
       <div class="d-flex justify-content-between my-2">
         <span>Transporti</span><span>Falas</span></div>
       <div class="d-flex justify-content-between my-2 fw-bold">
-        <span>Totali</span><span>{{ subtotal|lek }}</span></div>
+        <span>Totali</span><span data-cart-subtotal>{{ subtotal|lek }}</span></div>
       <p class="small text-secondary">Pagesa në dorëzim (cash)</p>
       <a class="btn btn-dark w-100" href="{% url 'orders:checkout' %}">
         Përfundo porosinë</a>
