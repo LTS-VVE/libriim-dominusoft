@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ author.name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'catalog:book_list' %}">Books</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ author.name }}</li>
+  </ol>
+</nav>
+
+<section class="d-flex flex-column flex-sm-row gap-4 align-items-sm-start" aria-labelledby="author-name">
+  {% if author.photo %}
+    <img class="author-photo" src="{{ author.photo.url }}" alt="{{ author.name }}" width="160" height="160">
+  {% else %}
+    <div class="author-photo placeholder-cover" aria-hidden="true"><span>{{ author.name|slice:":1" }}</span></div>
+  {% endif %}
+  <div>
+    <h1 class="h2 fw-bold" id="author-name">{{ author.name }}</h1>
+    {% if author.bio %}
+      <p class="text-secondary author-bio mb-0">{{ author.bio|linebreaksbr }}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="mt-4" aria-labelledby="author-books">
+  <h2 class="h5 fw-bold" id="author-books">Librat ({{ books|length }})</h2>
+  {% if books %}
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-4">
+      {% for book in books %}
+        <div class="col">{% include "partials/book_card.html" %}</div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-secondary">Ky autor nuk ka libra në shitje për momentin.</p>
+  {% endif %}
+</section>
+{% endblock %}

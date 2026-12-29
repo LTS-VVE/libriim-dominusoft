@@ -249,3 +249,6 @@ a:hover > img.cover {
 .footer-bottom { border-top: 1px solid rgba(255, 255, 255, .12); margin-top: 2rem;
                  padding-top: 1.25rem; font-size: .85rem; color: #a89d92; }
 .site-footer a:focus-visible { outline-color: #f1ebe2; }
+.author-photo { width: 160px; height: 160px; flex: none; border-radius: 50%; object-fit: cover; }
+.author-photo span { font-size: 3rem; }
+.author-bio { max-width: 65ch; }

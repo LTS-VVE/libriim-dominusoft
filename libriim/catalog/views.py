@@ -4,7 +4,7 @@ from django.db.models.functions import Replace
 from django.shortcuts import get_object_or_404, render
 
 from .forms import SORT_CHOICES, BookFilterForm
-from .models import Book, Category
+from .models import Author, Book, Category
 from .utils import normalize
 
 BOOKS_PER_PAGE = 12
@@ -82,3 +82,8 @@ def category_list(request):
         total=Count("books", filter=Q(books__is_active=True))
     ).order_by("order", "name")
     return render(request, "catalog/categories.html", {"categories": categories})
+
+def author_detail(request, pk):
+    author = get_object_or_404(Author, pk=pk)
+    books = author.books.visible().order_by(*ORDERING["year_desc"])
+    return render(request, "catalog/author_detail.html", {"author": author, "books": books})

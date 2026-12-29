@@ -41,6 +41,8 @@ class Category(models.Model):
 class Author(models.Model):
     name = models.CharField("emri", max_length=150, unique=True)
     bio = models.TextField("biografia", blank=True)
+    photo = models.ImageField("foto", upload_to="authors/", blank=True,
+                              validators=[validate_image_type, validate_image_size])
 
     class Meta:
         ordering = ["name"]
@@ -49,6 +51,10 @@ class Author(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse("catalog:author_detail", args=[self.pk])
+        
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
