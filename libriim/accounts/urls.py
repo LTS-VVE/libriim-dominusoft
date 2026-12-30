@@ -14,5 +14,7 @@ urlpatterns = [
     path("regjistrohu/", views.signup, name="signup"),
     path("", views.profile, name="profile"),
     path("fjalekalimi/", views.PasswordChange.as_view(), name="password_change"),
+    path("deshirat/", views.wishlist, name="wishlist"),
+    path("deshirat/<int:book_id>/", views.wishlist_toggle, name="wishlist_toggle"),
     path("porosite/<str:code>/", views.order_detail, name="order_detail"),
 ]

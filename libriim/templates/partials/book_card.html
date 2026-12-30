@@ -7,6 +7,7 @@
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2
               mt-auto pt-2">
     <span>{{ book.price|lek }}</span>
+    {% include "partials/wishlist_button.html" %}
     {% if book.stock %}
       <form method="post" action="{% url 'cart:add' book.pk %}">
         {% csrf_token %}

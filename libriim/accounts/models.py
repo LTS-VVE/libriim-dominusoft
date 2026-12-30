@@ -20,6 +20,25 @@ class Profile(models.Model):
         return f"Profili i {self.user}"
 
 
+class WishlistItem(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="wishlist")
+    book = models.ForeignKey("catalog.Book", on_delete=models.CASCADE,
+                             related_name="wished_by")
+    added_at = models.DateTimeField("shtuar më", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-added_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "book"], name="one_wish_per_book"),
+        ]
+        verbose_name = "dëshirë"
+        verbose_name_plural = "lista e dëshirave"
+
+    def __str__(self):
+        return f"{self.user} - {self.book}"
+
+
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def create_profile(sender, instance, created, **kwargs):
     """Every user gets a profile, also those made with createsuperuser."""

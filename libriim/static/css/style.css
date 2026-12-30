@@ -252,3 +252,7 @@ a:hover > img.cover {
 .author-photo { width: 160px; height: 160px; flex: none; border-radius: 50%; object-fit: cover; }
 .author-photo span { font-size: 3rem; }
 .author-bio { max-width: 65ch; }
+
+.wish-btn { color: var(--bs-secondary-color); font-size: 1.25rem; line-height: 1; padding: .25rem .4rem; }
+.wish-btn:hover, .wish-btn.is-wished { color: #9c2f2f; }
+.wish-empty { font-size: 3.5rem; line-height: 1; color: #9c2f2f; }

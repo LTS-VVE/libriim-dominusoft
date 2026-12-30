@@ -1,18 +1,20 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import PasswordChangeView
+from django.contrib.auth.views import PasswordChangeView, redirect_to_login
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from catalog.models import Book
 from contact.models import ContactRequest
 from orders.models import Order
 
 from .forms import ProfileForm, SignupForm, StyledPasswordChangeForm, UserForm
-from .models import Profile
+from .models import Profile, WishlistItem
 
 LOW_STOCK = 2
 
@@ -80,3 +82,36 @@ class PasswordChange(SuccessMessageMixin, PasswordChangeView):
     template_name = "accounts/password_change.html"
     success_url = reverse_lazy("accounts:profile")
     success_message = "Fjalëkalimi u ndryshua."
+
+
+def safe_next(request, fallback):
+    url = request.POST.get("next", "")
+    if url_has_allowed_host_and_scheme(url, allowed_hosts={request.get_host()},
+                                       require_https=request.is_secure()):
+        return url
+    return fallback
+
+
+@login_required
+def wishlist(request):
+    books = (Book.objects.visible()
+             .filter(wished_by__user=request.user)
+             .order_by("-wished_by__added_at"))
+    return render(request, "accounts/wishlist.html", {"books": books})
+
+
+@require_POST
+def wishlist_toggle(request, book_id):
+    book = get_object_or_404(Book.objects.visible(), pk=book_id)
+    back = safe_next(request, reverse("accounts:wishlist"))
+    if not request.user.is_authenticated:
+        messages.info(request, "Hyni në llogari për të ruajtur librat që dëshironi.")
+        return redirect_to_login(back)
+
+    item, created = WishlistItem.objects.get_or_create(user=request.user, book=book)
+    if created:
+        messages.success(request, f"“{book.title}” u shtua te dëshirat.")
+    else:
+        item.delete()
+        messages.info(request, f"“{book.title}” u hoq nga dëshirat.")
+    return redirect(back)

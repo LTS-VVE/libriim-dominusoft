@@ -17,7 +17,10 @@
 <div class="row g-4">
   <div class="col-md-4">{% include "partials/cover.html" with size="large" eager=True %}</div>
   <div class="col-md-8">
-    <h1 class="h2 fw-bold">{{ book.title }}</h1>
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <h1 class="h2 fw-bold">{{ book.title }}</h1>
+      {% include "partials/wishlist_button.html" %}
+    </div>
     <div class="text-secondary">nga
       {% for author in book.authors.all %}<a class="link-dark" href="{{ author.get_absolute_url }}">{{ author.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
     </div>

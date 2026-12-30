@@ -1,0 +1,15 @@
+{% if book.pk in wished_ids %}
+  <form method="post" action="{% url 'accounts:wishlist_toggle' book.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="btn btn-sm wish-btn is-wished" aria-pressed="true"
+            aria-label="Hiq {{ book.title }} nga dëshirat" title="Hiq nga dëshirat">&#9829;</button>
+  </form>
+{% else %}
+  <form method="post" action="{% url 'accounts:wishlist_toggle' book.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="btn btn-sm wish-btn" aria-pressed="false"
+            aria-label="Shto {{ book.title }} te dëshirat" title="Shto te dëshirat">&#9825;</button>
+  </form>
+{% endif %}
